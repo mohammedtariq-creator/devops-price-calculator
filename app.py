@@ -21,7 +21,7 @@ def calculate():
         return jsonify({"error": "Invalid distance"}), 400
 
     base_price = 50
-    price_per_km = 20
+    price_per_km = 10
 
     total_price = base_price + (distance * price_per_km)
 
