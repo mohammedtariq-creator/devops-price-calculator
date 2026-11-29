@@ -1,0 +1,46 @@
+name: Price Calculator CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run automated tests
+        run: python -m unittest -v
+
+      - name: Build Docker image
+        run: docker build -t price-calculator:ci .
+
+      - name: Test Docker container
+        run: |
+          docker run -d --name ci-price-app -p 127.0.0.1:8080:5000 price-calculator:ci
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health
+
+      - name: Display container logs
+        if: always()
+        run: docker logs ci-price-app || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f ci-price-app || true
