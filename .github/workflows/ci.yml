@@ -44,7 +44,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-            - name: Tag and push Docker image
+       - name: Tag and push Docker image
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           docker tag price-calculator:ci ${{ secrets.DOCKERHUB_USERNAME }}/price-calculator:${{ github.sha }}
