@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: price-calculator
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+      limit_req_zone $binary_remote_addr zone=api_limit:10m rate=5r/s;
+
+      server {
+        listen 80;
+
+        location = /calculate {
+          limit_req zone=api_limit burst=5 nodelay;
+          limit_req_status 429;
+
+          proxy_pass http://price-app:5000;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location / {
+          return 404;
+        }
+      }
+    }
+    
+
