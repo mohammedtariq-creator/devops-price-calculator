@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: price-app
-          image: tariqit1/price-calculator:v1
+          image: tariqgit1/price-calculator:v1
           imagePullPolicy: IfNotPresent
 
           ports:
